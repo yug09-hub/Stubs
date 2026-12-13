@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { EventArt } from '../components/EventArt';
 import { EMPTY_FILTERS, FilterBar } from '../components/FilterBar';
@@ -33,6 +33,7 @@ function Hero({ event }: { event: EventItem }) {
           <p className={`text-sm font-semibold ${isSellingFast(event) ? 'text-rose' : 'text-mint'}`}>
             {event.seatsAvailable} seats left
           </p>
+          <Link to={`/events/${event.id}`} className="btn-primary">Book tickets</Link>
         </div>
       </div>
     </section>

@@ -1,16 +1,20 @@
+import { Link } from 'react-router-dom';
 import { EventItem } from '../types';
-import { formatPrice, hasStarted, isSoldOut } from '../utils/eventStatus';
 import { eventDateParts, isSellingFast } from '../utils/eventDisplay';
+import { formatPrice, hasStarted, isSoldOut } from '../utils/eventStatus';
 import { EventArt } from './EventArt';
 
-/** One event as a ticket: artwork on top, a perforated tear line, details underneath. */
+/** One event as a ticket: artwork on top, a perforated tear line, details underneath. Opens the event page. */
 export function TicketCard({ event }: { event: EventItem }) {
   const { day, month, time } = eventDateParts(event.startsAt);
   const soldOut = isSoldOut(event);
   const started = hasStarted(event.startsAt);
 
   return (
-    <article className="group card overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-violet/60 hover:shadow-glow">
+    <Link
+      to={`/events/${event.id}`}
+      className="group card block overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-violet/60 hover:shadow-glow"
+    >
       <div className="relative h-44 overflow-hidden">
         <EventArt event={event} className="h-full w-full transition duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-surface/70 via-transparent to-transparent" />
@@ -39,11 +43,11 @@ export function TicketCard({ event }: { event: EventItem }) {
         <p className="mt-0.5 truncate text-sm text-mute">{event.venue} · {time}</p>
         <div className="mt-4 flex items-end justify-between">
           <p className="font-display text-xl font-extrabold text-gold">{formatPrice(event.ticketPrice)}</p>
-          <p className={`text-xs font-semibold ${soldOut ? 'text-rose' : isSellingFast(event) ? 'text-rose' : 'text-mint'}`}>
+          <p className={`text-xs font-semibold ${soldOut || isSellingFast(event) ? 'text-rose' : 'text-mint'}`}>
             {soldOut ? 'No seats left' : `${event.seatsAvailable} seats left`}
           </p>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
