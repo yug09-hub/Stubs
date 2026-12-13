@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { EventArt } from '../components/EventArt';
+import { PaymentModal } from '../components/PaymentModal';
 import { TicketStub } from '../components/TicketStub';
 import { Booking, EventItem } from '../types';
 import { eventDateParts, isSellingFast } from '../utils/eventDisplay';
@@ -13,8 +14,7 @@ export function EventDetailPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [tickets, setTickets] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const [bookError, setBookError] = useState('');
+  const [paying, setPaying] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
@@ -25,18 +25,8 @@ export function EventDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  async function book() {
-    if (!event) return;
-    setBusy(true);
-    setBookError('');
-    try {
-      setBooking(await api.book(event.id, tickets));
-    } catch (err) {
-      setBookError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
+  /** Called by the checkout after the demo payment succeeds. */
+  const createBooking = () => api.book(event!.id, tickets);
 
   if (loading) return <main className="mx-auto max-w-6xl px-4 py-10"><div className="card h-96 animate-pulse bg-white/[0.04]" /></main>;
 
@@ -114,14 +104,23 @@ export function EventDetailPage() {
             <span className="font-display text-2xl font-extrabold">{formatPrice(tickets * event.ticketPrice)}</span>
           </div>
 
-          {bookError && (
-            <p role="alert" className="rounded-xl border border-rose/30 bg-rose/10 p-3 text-sm text-rose">{bookError}</p>
-          )}
-          <button className="btn-primary w-full !py-3" disabled={!bookable || busy} onClick={book}>
-            {busy ? 'Booking…' : started ? 'This event has started' : soldOut ? 'Sold out' : 'Book tickets'}
+          <button className="btn-primary w-full !py-3" disabled={!bookable} onClick={() => setPaying(true)}>
+            {started ? 'This event has started' : soldOut ? 'Sold out' : 'Continue to payment'}
           </button>
         </aside>
       </div>
+      {paying && (
+        <PaymentModal
+          event={event}
+          tickets={tickets}
+          onPay={createBooking}
+          onComplete={(b) => {
+            setBooking(b);
+            setPaying(false);
+          }}
+          onClose={() => setPaying(false)}
+        />
+      )}
     </main>
   );
 }
