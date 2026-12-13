@@ -6,3 +6,7 @@ jest-output.txt
 jest-output.txt
 node_modules.zip
 *.zip
+node_modules
+.env
+dist
+*.zip
