@@ -14,4 +14,7 @@ function required(name: string): string {
 export const env = {
   port: Number(process.env.PORT) || 4000,
   jwtSecret: required('JWT_SECRET'),
+  /** Optional. When both are set, this admin account is created at startup if it is missing. */
+  adminEmail: process.env.ADMIN_EMAIL,
+  adminPassword: process.env.ADMIN_PASSWORD,
 };

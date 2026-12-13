@@ -1,3 +1,13 @@
+export interface EventSearchFilters {
+  q?: string;
+  venue?: string;
+  category?: string;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
 export interface EventRecord {
   id: string;
   code: string;
@@ -17,4 +27,5 @@ export interface EventRepository {
   update(id: string, data: Partial<Omit<EventRecord, 'id'>>): Promise<EventRecord>;
   delete(id: string): Promise<void>;
   listUpcoming(now: Date): Promise<EventRecord[]>;
+  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
 }

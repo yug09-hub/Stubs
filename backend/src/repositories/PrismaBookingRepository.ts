@@ -16,7 +16,7 @@ function toRecord(b: Booking): BookingRecord {
 export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async bookSeats(data: Omit<BookingRecord, 'id' | 'status'>) {
+  async bookSeats(data: Omit<BookingRecord, 'id' | 'status' | 'event'>) {
     return this.prisma.$transaction(async (tx) => {
       // Conditional update: only decrements if enough seats remain right now.
       const updated = await tx.event.updateMany({
@@ -38,8 +38,9 @@ export class PrismaBookingRepository implements BookingRepository {
     const list = await this.prisma.booking.findMany({
       where: { userId },
       orderBy: { bookedAt: 'desc' },
+      include: { event: { select: { code: true, name: true, venue: true, startsAt: true } } },
     });
-    return list.map(toRecord);
+    return list.map((b) => ({ ...toRecord(b), event: b.event }));
   }
 
   async cancel(id: string) {

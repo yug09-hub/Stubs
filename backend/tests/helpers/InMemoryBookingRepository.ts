@@ -7,7 +7,7 @@ export class InMemoryBookingRepository implements BookingRepository {
 
   constructor(private readonly events: InMemoryEventRepository) {}
 
-  async bookSeats(data: Omit<BookingRecord, 'id' | 'status'>) {
+  async bookSeats(data: Omit<BookingRecord, 'id' | 'status' | 'event'>) {
     const event = this.events.events.find((e) => e.id === data.eventId);
     if (!event || event.seatsAvailable < data.tickets) return null;
     event.seatsAvailable -= data.tickets;
@@ -21,7 +21,12 @@ export class InMemoryBookingRepository implements BookingRepository {
   }
 
   async listByUser(userId: string) {
-    return this.bookings.filter((b) => b.userId === userId);
+    return this.bookings
+      .filter((b) => b.userId === userId)
+      .map((b) => {
+        const e = this.events.events.find((ev) => ev.id === b.eventId)!;
+        return { ...b, event: { code: e.code, name: e.name, venue: e.venue, startsAt: e.startsAt } };
+      });
   }
 
   async cancel(id: string) {

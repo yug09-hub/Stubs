@@ -1,4 +1,4 @@
-import { EventRecord, EventRepository } from '../repositories/EventRepository';
+import { EventRecord, EventRepository, EventSearchFilters } from '../repositories/EventRepository';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/AppError';
 
 export type EventInput = Omit<EventRecord, 'id'>;
@@ -36,6 +36,10 @@ export class EventService {
 
   listUpcoming(): Promise<EventRecord[]> {
     return this.events.listUpcoming(this.now());
+  }
+
+  search(filters: EventSearchFilters): Promise<EventRecord[]> {
+    return this.events.search(filters, this.now());
   }
 
   async addSeats(id: string, seats: number): Promise<EventRecord> {

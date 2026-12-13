@@ -106,3 +106,15 @@ describe('EventService', () => {
     });
   });
 });
+
+describe('EventService.search', () => {
+  it('returns only upcoming events that match the filters', async () => {
+    const repo = new InMemoryEventRepository();
+    const service = new EventService(repo, () => NOW);
+    await service.create({ ...validEvent, code: 'A', name: 'Rock Night' });
+    await service.create({ ...validEvent, code: 'B', name: 'Rock Past', startsAt: PAST });
+    await service.create({ ...validEvent, code: 'C', name: 'Jazz', category: 'theatre' });
+    const found = await service.search({ q: 'rock' });
+    expect(found.map((e) => e.code)).toEqual(['A']);
+  });
+});

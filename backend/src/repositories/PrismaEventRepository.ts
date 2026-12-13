@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { EventRecord, EventRepository } from './EventRepository';
+import { EventRecord, EventRepository, EventSearchFilters } from './EventRepository';
 
 type DbEvent = Prisma.EventGetPayload<object>;
 
@@ -47,6 +47,29 @@ export class PrismaEventRepository implements EventRepository {
       where: { startsAt: { gt: now } },
       orderBy: { startsAt: 'asc' },
     });
+    return events.map(toRecord);
+  }
+
+  /** Upcoming events matching every filter that was given. Text matches ignore upper/lower case. */
+  async search(filters: EventSearchFilters, now: Date) {
+    const where: Prisma.EventWhereInput = { startsAt: { gt: now } };
+    if (filters.from || filters.to) {
+      // The date range must still stay in the future, so keep the "after now" bound.
+      where.startsAt = {
+        gt: filters.from && filters.from > now ? filters.from : now,
+        ...(filters.to && { lte: filters.to }),
+      };
+    }
+    if (filters.q) where.name = { contains: filters.q, mode: 'insensitive' };
+    if (filters.venue) where.venue = { contains: filters.venue, mode: 'insensitive' };
+    if (filters.category) where.category = { equals: filters.category, mode: 'insensitive' };
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      where.ticketPrice = {
+        ...(filters.minPrice !== undefined && { gte: filters.minPrice }),
+        ...(filters.maxPrice !== undefined && { lte: filters.maxPrice }),
+      };
+    }
+    const events = await this.prisma.event.findMany({ where, orderBy: { startsAt: 'asc' } });
     return events.map(toRecord);
   }
 }

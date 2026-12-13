@@ -1,14 +1,11 @@
 import request from 'supertest';
-import { createApp } from '../../src/app';
-import { AuthService } from '../../src/services/AuthService';
-import { InMemoryUserRepository } from '../helpers/InMemoryUserRepository';
+import { buildTestApp } from '../helpers/buildTestApp';
 
 describe('Auth API', () => {
-  let app: ReturnType<typeof createApp>;
+  let app: ReturnType<typeof buildTestApp>['app'];
 
   beforeEach(() => {
-    const authService = new AuthService(new InMemoryUserRepository(), 'test-secret');
-    app = createApp({ authService });
+    app = buildTestApp().app;
   });
 
   const validUser = { name: 'Asha', email: 'asha@test.com', password: 'secret123' };
