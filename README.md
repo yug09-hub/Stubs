@@ -100,7 +100,6 @@ Backend work followed red → green → refactor: tests for each behaviour were 
 ## Known limitations
 - Payment is a demo: nothing is charged and no details are stored.
 - Deleting an event that already has bookings is not supported yet.
-- No deployment or CI pipeline.
 
 ## My AI Usage
 
@@ -112,14 +111,12 @@ Backend work followed red → green → refactor: tests for each behaviour were 
 **Tool used:** Claude (Anthropic), across two Claude accounts. I used no other AI tools.
 
 **How I used it**
- I used Claude to help build the first versions of the backend (auth, event and booking services, repositories, Prisma schema, validation) and the React frontend with its design system. [Add a line or two in your own words about what you decided or directed, e.g. the Stubs name, the design, the booking rules.]
+ I used Claude to help build the first versions of the backend (auth, event and booking services, repositories, Prisma schema, validation) and the React frontend with its design system. 
 the backend did not compile, so we wrote failing tests first for the missing event and booking endpoints and for admin seeding, then implemented them. It also generated the test report, moved and compressed the event photos, and drafted this README.
 - **What I did myself:** I ran and tested the app in the browser, set up the Neon database and environment, debugged the backend not picking up the new code.I brought Claude the existing project to continue it. It found that event search was half-finished
 
 **Reflection**
 AI made the boilerplate and the test writing much faster, and writing the tests first gave me a clear target. But it was wrong in practical ways I had to catch: it assumed my backend was not running when the real problem was an old copy still serving the old code, and its Prisma code could not be checked until I ran it against a real database. That taught me to test AI output end to end rather than trust that it compiles. It also changed my work from typing code to reviewing it and deciding which approach to keep, which is the part I want to be good at.
-
-Full, unedited chat history is in [`prompts/`](prompts/).
 
 ## Project layout
 ```
