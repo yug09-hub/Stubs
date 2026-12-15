@@ -109,7 +109,7 @@ Backend work followed red → green → refactor: tests for each behaviour were 
 **How I used them**
 ## My AI Usage
 
-**Tool used:** Claude (Anthropic), across two Claude accounts. I used no other AI tools. [Delete this sentence if you also used Copilot, ChatGPT or similar, and name them.]
+**Tool used:** Claude (Anthropic), across two Claude accounts. I used no other AI tools.
 
 **How I used it**
  I used Claude to help build the first versions of the backend (auth, event and booking services, repositories, Prisma schema, validation) and the React frontend with its design system. [Add a line or two in your own words about what you decided or directed, e.g. the Stubs name, the design, the booking rules.]
