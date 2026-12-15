@@ -1,5 +1,7 @@
-Live app: https://stubs-five.vercel.app
-Code: https://github.com/yug09-hub/Stubs
+**Live app:** https://stubs-five.vercel.app
+
+**Code:** https://github.com/yug09-hub/Stubs
+
 # Stubs — Event Ticket Booking System
 
 A full-stack event ticket booking app built for the Incubyte TDD kata. People can browse and search upcoming
